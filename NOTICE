@@ -1,0 +1,22 @@
+Logic Model Builder
+Copyright 2026 Gerard Chung, SWAT Lab (https://swatlab.netlify.app/)
+
+This product includes software developed by Gerard Chung at SWAT Lab.
+Source: https://github.com/gerardchung/logic-model-app-public
+
+If you use this software, or software built from it, in research, teaching
+or a report, please cite it. See the "How to cite" section
+of README.md.
+
+The SWAT Lab name and logos (in brand/) are not covered by the Apache
+License 2.0 and may not be used without permission.
+
+This product includes third-party software:
+- mxGraph (https://github.com/jgraph/mxgraph), Apache License 2.0.
+  See vendor/mxgraph/LICENSE.
+- Tau Prolog (https://github.com/tau-prolog/tau-prolog), BSD 3-Clause License.
+  See vendor/tau-prolog/LICENSE.
+
+The logic model steps, columns, good-practice tips and the Senior Befriending
+example follow "Guide to Impact Measurement: From Intent to Impact for
+Non-Profits", NVPC (in collaboration with Tote Board), Chapter 2.

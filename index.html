@@ -1,0 +1,295 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Logic Model Builder</title>
+  <meta name="description" content="Build logic models for social work programmes. The logic is checked in your browser and the diagram is made for draw.io.">
+  <link rel="icon" type="image/png" href="brand/logos/swatlab-app-icon.png">
+  <link rel="apple-touch-icon" href="brand/logos/swatlab-app-icon.png">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500&family=Work+Sans:wght@400;600&display=swap">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body>
+  <header class="top">
+    <div class="brand">
+      <img class="logo" src="brand/logos/swatlab-mark.svg" alt="SWAT Lab" width="44" height="44">
+      <div>
+        <h1>Logic Model Builder</h1>
+        <p class="tagline">A tool by <a href="https://swatlab.netlify.app/" target="_blank" rel="noopener">SWAT:Lab</a></p>
+      </div>
+    </div>
+    <div class="top-actions">
+      <label class="field-inline" for="example-select">Start from
+        <select id="example-select">
+          <option value="">choose…</option>
+          <option value="senior_befriending">Example: Senior Befriending Programme</option>
+          <option value="senior_befriending_toc">Example: Senior Befriending Programme, with theory of change</option>
+          <option value="after_school_support">Example: After School Support Programme</option>
+          <option value="after_school_support_toc">Example: After School Support Programme, with theory of change</option>
+          <option value="blank">Blank logic model</option>
+        </select>
+      </label>
+      <button type="button" id="btn-open-json" class="btn" title="Carry on with a model you saved before">Open .json file</button>
+      <button type="button" id="btn-save-json" class="btn" title="Save your work as a file, to open again later">Save .json file</button>
+      <input type="file" id="file-json" accept=".json,application/json" hidden>
+    </div>
+  </header>
+
+  <main class="layout">
+    <!-- ================= Left: editing ================= -->
+    <section class="panel editor" aria-label="Edit the logic model">
+      <div class="tabs" role="tablist">
+        <button type="button" role="tab" class="tab active" id="tab-form" aria-selected="true" aria-controls="pane-form">Logic model</button>
+        <button type="button" role="tab" class="tab" id="tab-toc" aria-selected="false" aria-controls="pane-toc">Theory of change</button>
+        <button type="button" role="tab" class="tab" id="tab-whatif" aria-selected="false" aria-controls="pane-whatif">What if</button>
+        <button type="button" role="tab" class="tab" id="tab-help" aria-selected="false" aria-controls="pane-help">Help</button>
+      </div>
+
+      <div class="pane" id="pane-form" role="tabpanel" aria-labelledby="tab-form">
+        <label class="field">Programme name
+          <input type="text" id="title-input" autocomplete="off">
+        </label>
+        <p class="hint">Read the model from left to right: <em>if</em> we have these inputs and do these activities,
+          <em>then</em> we produce these outputs, <em>then</em> people change (outcomes), leading to impact.
+          For each box, tick what leads to it.</p>
+        <p class="hint save-hint">To keep your work, press <strong>Save .json file</strong>. To carry on later,
+          press <strong>Open .json file</strong> and choose it.</p>
+        <div id="form-columns"></div>
+        <div class="col-card col-external" id="external-card">
+          <div class="col-head">
+            <h2>External factors</h2>
+            <button type="button" class="btn btn-small" id="btn-add-external">+ Add factor</button>
+          </div>
+          <p class="col-help">Things outside the programme's control that may affect results (policy, funding, community).</p>
+          <div id="external-list"></div>
+        </div>
+      </div>
+
+      <div class="pane toc" id="pane-toc" role="tabpanel" aria-labelledby="tab-toc" hidden>
+        <section class="toc-frame" aria-labelledby="toc-title">
+          <h2 id="toc-title">Theory of change</h2>
+          <p class="toc-intro">A <strong>logic model</strong> describes <strong>what</strong> happens: for example,
+            <em>we make weekly home visits, so seniors have more social contact</em>.
+            A <strong>theory of change</strong> explains <strong>why</strong> each step should lead to the next,
+            by adding the <strong>assumptions</strong> behind each arrow.</p>
+          <dl class="toc-defs">
+            <dt>Rationale assumption</dt>
+            <dd>Why we believe this step leads to the next: the research, theory or experience behind it.
+              <em>Example: social contact protects older people's mental health.</em></dd>
+            <dt>Practical assumption</dt>
+            <dd>What must be in place or happen in real life for this step to work.
+              <em>Example: seniors agree to let volunteers visit them at home.</em></dd>
+          </dl>
+          <p class="hint">Each arrow is a <strong>path</strong>. A path with assumptions gets a number (P1, P2 …) on the
+            diagram. This tab is optional: if you only need a logic model, leave it empty. It uses the boxes and arrows
+            from the <strong>Logic model</strong> tab, so build those first.</p>
+
+          <section class="toc-card toc-card-rationale" aria-labelledby="toc-rationale-title">
+            <div class="col-head">
+              <h3 id="toc-rationale-title">Whole programme</h3>
+              <button type="button" class="btn btn-small" id="btn-add-rationale">+ Rationale</button>
+            </div>
+            <p class="col-help">Rationale assumptions for the programme as a whole. For example: <em>trusted volunteers
+              of a similar age can reach seniors that formal services miss</em>.</p>
+            <div id="toc-rationale-list"></div>
+          </section>
+
+          <section class="toc-card toc-card-paths" aria-labelledby="toc-paths-title">
+            <h3 id="toc-paths-title">Paths</h3>
+            <p class="col-help">Open a step and add rationale or practical assumptions to any path (arrow).</p>
+            <div id="toc-paths"></div>
+          </section>
+        </section>
+      </div>
+
+      <div class="pane whatif" id="pane-whatif" role="tabpanel" aria-labelledby="tab-whatif" hidden>
+        <section class="whatif-frame" aria-labelledby="whatif-title">
+          <h2 id="whatif-title">What if…</h2>
+          <p class="whatif-intro">See what happens to your outcomes if part of the programme fails.</p>
+          <p id="whatif-status" class="whatif-status" role="status" aria-live="polite"></p>
+          <div id="whatif-error" class="app-error" role="alert" hidden></div>
+
+          <section class="whatif-card whatif-card-1" aria-labelledby="whatif-q1">
+            <div class="whatif-card-head">
+              <span class="whatif-num" aria-hidden="true">1</span>
+              <div>
+                <h3 id="whatif-q1">What if we lose one box?</h3>
+                <p class="whatif-sub">For example, a funder pulls out or an activity stops.</p>
+              </div>
+            </div>
+            <label class="field" for="whatif-box">Box to lose</label>
+            <select id="whatif-box"></select>
+            <div id="whatif-loss" class="whatif-result" aria-live="polite">
+              <p class="whatif-empty">Choose a box to see what happens without it.</p>
+            </div>
+          </section>
+
+          <section class="whatif-card whatif-card-2" aria-labelledby="whatif-q2">
+            <div class="whatif-card-head">
+              <span class="whatif-num" aria-hidden="true">2</span>
+              <div>
+                <h3 id="whatif-q2">Which boxes matter most?</h3>
+                <p class="whatif-sub">The boxes most outcomes depend on. Losing one of these would hurt the most.
+                  Click a row to see it on the diagram.</p>
+              </div>
+            </div>
+            <ol id="whatif-ranking" class="rank-list"></ol>
+          </section>
+        </section>
+      </div>
+
+      <div class="pane help" id="pane-help" role="tabpanel" aria-labelledby="tab-help" hidden>
+        <h2 id="help-save">Save your work and come back later</h2>
+        <ol>
+          <li>Press <strong>Save .json file</strong> (top right) and give the file a name. The app suggests the
+            programme name and today's date, such as <em>my-programme-2026-09-30.json</em>, so a new save does not
+            replace an older one. In Chrome and Edge you also choose the folder; in other browsers the file goes to
+            your Downloads folder. Keep it somewhere safe.</li>
+          <li>To carry on later, open the app, press <strong>Open .json file</strong> and choose that file.
+            Your boxes, arrows and external factors come back as you left them.</li>
+        </ol>
+        <p>The app also remembers your latest model in this browser, so it is still there when you come back on the
+          same computer. That copy is lost if you clear your browser data or use another computer or browser, so
+          always save a .json file too. You can also send the file to a colleague to open.</p>
+        <h2>What is a logic model?</h2>
+        <p>A logic model shows <strong>what is needed</strong> for the change you want. Read it from left to right:</p>
+        <ol>
+          <li><strong>Problem / Needs</strong> – the issue and who it is for (why the programme exists).</li>
+          <li><strong>Inputs</strong> – resources: funding, staff, volunteers, equipment, partners.</li>
+          <li><strong>Activities</strong> – what you do: services, workshops, events, campaigns.</li>
+          <li><strong>Outputs</strong> – countable results of activities: “No. of sessions held”.</li>
+          <li><strong>Short- and medium-term outcomes</strong> – changes in people: knowledge, skills, behaviour.</li>
+          <li><strong>Long-term outcomes / Impact</strong> – lasting change: better well-being, less unemployment.</li>
+        </ol>
+        <p><strong>Outputs count what was delivered. Outcomes describe what changed for people.</strong>
+          “50 workshops run” is an output; “participants are more confident using digital banking” is an outcome.</p>
+        <h2>Arrows</h2>
+        <p>An arrow from box A to box B means “A leads to B”. Every arrow into a box is needed: a box is reached
+          only when all the boxes that lead to it are reached. The app works this out step by step from the inputs.
+          If an outcome cannot be reached, the <em>Checks</em> panel tells you where the chain breaks.</p>
+        <h2>Pathways</h2>
+        <p>Open the <em>Pathways</em> panel and press <strong>Show path</strong> next to any short-, medium- or long-term
+          outcome to light up every box that leads to it. You can also <strong>click any box in the diagram</strong>.
+          This helps when a model has many outcomes.</p>
+        <h2>Theory of change (optional)</h2>
+        <p>A logic model describes <strong>what</strong> happens. A theory of change explains <strong>why</strong>
+          each step should lead to the next. In the <em>Theory of change</em> tab, each arrow is a <strong>path</strong>,
+          and you can add two kinds of assumption:</p>
+        <ul>
+          <li><strong>Rationale assumptions</strong> – why we believe the step works: research, theory or experience.
+            These can also be for the whole programme.</li>
+          <li><strong>Practical assumptions</strong> – what must be in place or happen in real life for the step to work.</li>
+        </ul>
+        <p>A path with assumptions is numbered P1, P2 … on the diagram, and its assumptions are listed in the box under
+          its step. Use the <strong>Logic model / Theory of change</strong> switch above the diagram to see either
+          drawing. The download and copy buttons give you the drawing that is showing.</p>
+        <h2>Test each link</h2>
+        <p>Ask: <em>“If we do this, then participants will…”</em> If the “then” does not follow, the chain is broken.</p>
+        <h2>Putting the diagram into draw.io</h2>
+        <ol>
+          <li>Press <strong>Copy draw.io code</strong>.</li>
+          <li>Open <a href="https://app.diagrams.net/" target="_blank" rel="noopener">draw.io (app.diagrams.net)</a>
+            and create a blank diagram.</li>
+          <li>Go to <strong>Extras › Edit Diagram…</strong>, select all the text in the box, paste, and press <strong>OK</strong>.
+            (You can also just press Ctrl+V / ⌘V on the empty page.)</li>
+        </ol>
+        <p>Or press <strong>Download .drawio</strong> and open the file in draw.io (File › Open), or use
+          <strong>Open in draw.io</strong>.</p>
+        <p class="source-note">Based on “Guide to Impact Measurement: From Intent to Impact for Non-Profits”, NVPC with
+          Tote Board, Chapter 2. The theory of change follows John Mayne (2017), “Theory of change analysis: building
+          robust theories of change”, <em>Canadian Journal of Program Evaluation</em> 32(2), 155–173.</p>
+      </div>
+    </section>
+
+    <!-- ================= Right: results ================= -->
+    <section class="results" aria-label="Diagram and checks">
+      <div class="panel diagram-panel">
+        <div class="panel-head">
+          <h2>Diagram</h2>
+          <div class="view-switch" id="view-switch" role="group" aria-label="Which diagram to show" hidden>
+            <button type="button" class="btn btn-small" id="btn-view-lm" aria-pressed="true">Logic model</button>
+            <button type="button" class="btn btn-small" id="btn-view-toc" aria-pressed="false">Theory of change</button>
+          </div>
+          <div class="zoom">
+            <button type="button" class="btn btn-small" id="btn-enlarge" aria-pressed="false" title="Show the diagram across the whole window">Enlarge</button>
+            <button type="button" class="btn btn-small" id="btn-zoom-out" title="Zoom out" aria-label="Zoom out">−</button>
+            <button type="button" class="btn btn-small" id="btn-zoom-fit" title="Fit to window">Fit</button>
+            <button type="button" class="btn btn-small" id="btn-zoom-in" title="Zoom in" aria-label="Zoom in">+</button>
+          </div>
+        </div>
+        <div id="app-error" class="app-error" role="alert" hidden></div>
+        <div id="diagram" class="diagram" aria-label="Logic model diagram"></div>
+        <div id="highlight-bar" class="highlight-bar" hidden>
+          <span id="highlight-text"></span>
+          <button type="button" class="btn btn-small" id="btn-clear-highlight">Clear highlight</button>
+        </div>
+        <div class="export-bar">
+          <button type="button" class="btn btn-primary" id="btn-copy-xml">Copy draw.io code</button>
+          <button type="button" class="btn" id="btn-download-drawio">Download .drawio</button>
+          <button type="button" class="btn" id="btn-download-svg">Download SVG</button>
+          <button type="button" class="btn" id="btn-download-png">Download PNG</button>
+          <button type="button" class="btn" id="btn-open-drawio">Open in draw.io ↗</button>
+          <span id="export-status" class="status" role="status"></span>
+        </div>
+      </div>
+
+      <details class="panel fold-panel pathways" id="pathways-box">
+        <summary class="panel-head">
+          <span class="chevron" aria-hidden="true"></span>
+          <h2>Pathways: what leads to each outcome?</h2>
+        </summary>
+        <p class="hint">Press <strong>Show path</strong> to light up every box that leads to an outcome.
+          You can also click any box in the diagram. ✓ = can be achieved, ✗ = the chain is broken.</p>
+        <h3>Long-term outcomes / Impact</h3>
+        <ul id="path-long" class="achievement"></ul>
+        <h3>Medium-term outcomes</h3>
+        <ul id="path-medium" class="achievement"></ul>
+        <h3>Short-term outcomes</h3>
+        <ul id="path-short" class="achievement"></ul>
+        <details id="path-other-box">
+          <summary>Outputs and activities</summary>
+          <ul id="path-other" class="achievement"></ul>
+        </details>
+      </details>
+
+      <details class="panel fold-panel checks-panel" id="checks-box">
+        <summary class="panel-head">
+          <span class="chevron" aria-hidden="true"></span>
+          <h2>Checks</h2>
+          <div id="check-summary" class="check-summary"></div>
+        </summary>
+        <ul id="issues" class="issues"></ul>
+        <details id="statements-box">
+          <summary>The model as “IF … THEN …” statements</summary>
+          <ul id="statements" class="statements"></ul>
+        </details>
+      </details>
+
+      <div class="panel code-panel">
+        <details id="xml-box">
+          <summary><strong>draw.io code</strong> – to copy and paste into draw.io (Extras › Edit Diagram…)</summary>
+          <textarea id="xml-output" readonly spellcheck="false" aria-label="draw.io XML code"></textarea>
+        </details>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    // mxGraph settings: load no extra files.
+    window.mxBasePath = 'vendor/mxgraph';
+    window.mxLoadResources = false;
+    window.mxLoadStylesheets = false;
+  </script>
+  <script src="vendor/mxgraph/mxClient.min.js"></script>
+  <script src="js/examples.js"></script>
+  <script src="js/layout.js"></script>
+  <script src="js/rules.js"></script>
+  <script src="js/model.js"></script>
+  <script src="js/diagram.js"></script>
+  <script src="js/whatif.js"></script>
+  <script src="js/app.js"></script>
+</body>
+</html>
